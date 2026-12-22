@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evolution simulator</title>
+<meta name="claude:search" content="An artificial life simulator where creatures made of joints, bones and muscles evolve to walk, stand tall or jump. Each has a small neural network brain. Watch generations race on a red running track, change gravity and terrain, build your own creature, inspect its brain and save runs. Also known as a genetic algorithm or neuroevolution walker sandbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Evolution simulator</h1>
+  <nav class="scroll"><a href="#race">Race</a><a href="#lab">Progress</a><a href="#world">World</a><a href="#builder">Body builder</a><a href="#steps">Instructions</a><a href="#saves">Saves</a></nav>
+</header>
+
+<main>
+<section id="race">
+  <canvas id="stage" role="img" aria-label="The best creature racing champions of earlier generations"></canvas>
+  <div id="hud"><b id="metres">0.0 m</b><span id="who"></span></div>
+  <div id="bar">
+    <button id="evolve" class="go">Start evolving</button>
+    <button id="one">One generation</button>
+    <button id="play">Pause race</button>
+    <button id="again">Restart race</button>
+    <label class="pick">Speed <select id="rate"><option value="0.25">Quarter</option><option value="1" selected>Normal</option><option value="3">Triple</option></select></label>
+    <label class="tick"><input type="checkbox" id="ghosts" checked> Show earlier generations</label>
+  </div>
+</section>
+
+<section id="lab" class="band">
+  <div class="wide">
+    <dl id="facts"></dl>
+    <p id="status" role="status"></p>
+  </div>
+  <div class="chartbox">
+    <h2>Progress by generation</h2>
+    <p class="note">Tap the chart or drag the slider to watch an older champion.</p>
+    <svg id="chart" role="img" aria-label="Best and median score in each generation, with species sizes below"></svg>
+    <label class="slide"><span id="watching">Watching the latest champion</span><input type="range" id="watch" min="1" max="1" value="1"></label>
+  </div>
+  <div class="brainbox">
+    <h2>Its brain, live</h2>
+    <p class="note">Red signals push a muscle longer, blue ones shorter. Filled circles are firing.</p>
+    <canvas id="brain" role="img" aria-label="Neural network of the creature being watched"></canvas>
+  </div>
+</section>
+
+<section id="world" class="band">
+  <h2>World and rules</h2>
+  <p class="note">Changes take effect when you press one of the buttons below.</p>
+  <form id="form">
+    <label>Goal<select id="task"><option value="walk">Walk as far as possible</option><option value="tall">Walk far with head held up</option><option value="jump">Jump as high as possible</option></select></label>
+    <label>Ground<select id="terrain"><option value="flat">Flat track</option><option value="hills">Hills</option><option value="stairs">Stairs</option><option value="rubble">Rubble</option></select></label>
+    <label><span>Creatures <output for="pop"></output></span><input type="range" id="pop" min="40" max="1000" step="20"></label>
+    <label><span>Run time <output for="seconds"></output></span><input type="range" id="seconds" min="5" max="40" step="1" data-u=" s"></label>
+    <label><span>Gravity <output for="gravity"></output></span><input type="range" id="gravity" min="1" max="25" step="0.1" data-u=" m/s²"></label>
+    <label><span>Ground grip <output for="grip"></output></span><input type="range" id="grip" min="0.1" max="2" step="0.1" data-u="×"></label>
+    <label><span>Mutation <output for="mutation"></output></span><input type="range" id="mutation" min="0.1" max="4" step="0.1" data-u="×"></label>
+    <label><span>Energy cost <output for="energy"></output></span><input type="range" id="energy" min="0" max="0.2" step="0.01"></label>
+    <label>Random seed<input type="number" id="seed" min="0" max="4294967295" step="1" inputmode="numeric"></label>
+    <label class="tick"><input type="checkbox" id="upright"> Falling over ends the run</label>
+  </form>
+  <div class="row">
+    <button id="fresh" class="go">Start from random creatures</button>
+    <button id="carry">Move current creatures here</button>
+    <button id="undoRun" hidden>Bring back previous run</button>
+  </div>
+</section>
+
+<section id="builder" class="band">
+  <div class="bench">
+    <canvas id="bench" aria-label="Body drawing board. Use the ready-made bodies if you cannot draw with a pointer."></canvas>
+  </div>
+  <div class="tools">
+    <h2>Body builder</h2>
+    <p class="note" id="tip"></p>
+    <div class="row" id="toolset" role="group" aria-label="Drawing tool"></div>
+    <h3>Start from a ready-made body</h3>
+    <div class="row" id="ready"></div>
+    <div class="row"><button id="undo">Undo</button><button id="clear">Clear</button></div>
+    <label class="tick"><input type="checkbox" id="reshape"> Let evolution change the shape too</label>
+    <p id="verdict" role="status"></p>
+    <button id="evolveBody" class="go">Evolve this body</button>
+  </div>
+</section>
+
+<section id="steps" class="band">
+  <div>
+    <h2>How to use it</h2>
+    <ol>
+      <li><b>Watch the race.</b> The bright creature is the current champion. The grey ones are champions from earlier generations.</li>
+      <li><b>Press Start evolving.</b> Your computer now tests hundreds of creatures at a time in the background. The champion is replaced whenever something beats it.</li>
+      <li><b>Look back.</b> Drag the slider under the chart to generation 1, then compare it with the latest.</li>
+      <li><b>Change one thing.</b> Under World, pick Stairs, then Move current creatures here. See how much of their skill survives.</li>
+      <li><b>Build a body.</b> Load the Dog, press Evolve this body, and let it run for 50 generations.</li>
+      <li><b>Run a fair test.</b> Use the same seed twice and change only gravity. The same seed and settings always give the same evolution, so any difference comes from your change.</li>
+      <li><b>Save it.</b> Copy the save text and keep it somewhere safe. This browser also remembers your last run.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Physics.</b> Joints are points with weight. Sixty times a second they move, then bones and muscles pull them back to the right distance, then the ground pushes and grips.</li>
+      <li><b>Brain.</b> Senses such as speed, tilt, touch and muscle stretch feed 8 neurons with a little memory, which set the length of every muscle 20 times a second.</li>
+      <li><b>Genome.</b> The body and the brain are one list of numbers. Each joint and muscle carries its own brain connections, so adding a leg also wires it in.</li>
+      <li><b>Score.</b> Every creature gets the same time on the same ground. Distance or height, minus energy used, becomes one number. Falling over ends the run early.</li>
+      <li><b>Species.</b> Similar creatures compete with each other first. That gives a clumsy new body plan time to improve.</li>
+      <li><b>Breeding.</b> The best quarter of each species has children: genes mixed from two parents, then small random changes.</li>
+      <li><b>Repeat.</b> Nobody tells them how to walk. The score alone decides who has children.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="saves" class="band">
+  <h2>Save or load a run</h2>
+  <label for="savetext">Save text</label>
+  <textarea id="savetext" rows="4" spellcheck="false" placeholder="Paste a save here, or press Copy save"></textarea>
+  <div class="row"><button id="copy">Copy save</button><button id="load">Load pasted save</button><button id="example">Load the example run</button></div>
+  <p id="saveinfo" role="status"></p>
+</section>
+</main>
+
+<script src="js/engine.js"></script>
+<script src="js/bodies.js"></script>
+<script src="js/starter.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
